@@ -1,0 +1,55 @@
+name: Compatibility
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ruby-rails:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - ruby: '2.7.8'
+            rails: '~> 6.1.0'
+            bundler: '2.4.22'
+          - ruby: '3.2.11'
+            rails: '~> 7.2.0'
+            bundler: '2.5.23'
+          - ruby: '3.4.12'
+            rails: '~> 8.1.0'
+            bundler: '4.0.20'
+          - ruby: '4.0.9'
+            rails: '~> 8.1.0'
+            bundler: '4.0.20'
+    env:
+      BUNDLE_DISABLE_EXEC_LOAD: ${{ matrix.bundler == '2.4.22' }}
+      RAILS_VERSION: ${{ matrix.rails }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          rubygems: default
+          bundler: ${{ matrix.bundler }}
+          bundler-cache: true
+      - name: Rails boot, Apollo and CLI integration
+        run: bundle exec ruby script/check_compatibility.rb
+      - name: Core specs through RSpec
+        run: bundle exec rspec --format progress --format json --out tmp/core-specs.json
+      - name: Default Rake task
+        run: bundle exec rake
+      - name: Build gem
+        run: bundle exec rake build
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compatibility-ruby-${{ matrix.ruby }}
+          path: |
+            tmp/compatibility.json
+            tmp/core-specs.json

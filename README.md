@@ -44,3 +44,55 @@ If Apollo has configured, after this will overwrite local `config/application.ym
 ### Using in development
 
 Just see the [doc](https://github.com/laserlemon/figaro) from the official.
+
+### Modern Ruby / Rails compatibility (1.2.0)
+
+Development requires Bundler 2.4.22 or later, below 5. The root Gemfile
+loads the same development dependencies as the compatibility workflow.
+The fork allows Thor 0.x and 1.x and declares its JSON and Net::HTTP
+dependencies explicitly. The modern CI matrix covers Ruby 2.7
+with Rails 6.1, Ruby 3.2 with Rails 7.2, and Ruby 3.4 / 4.0 with Rails 8.1.
+Rails 3 and 4 required Bundler 1.x. The development matrix now starts at
+Rails 6.1. This Git-sourced fork uses the gem name `figaro`.
+
+`figaro install` supports current Ruby file APIs, and `figaro heroku:set` uses
+Bundler's unbundled environment API when available, retaining the older fallback.
+Configuration files remain **trusted application code**: ERB executes, and YAML
+aliases and legacy types retain their original semantics under Psych 4+.
+Do not load config supplied by untrusted users.
+
+Apollo behavior is unchanged:
+
+- Existing process environment variables take precedence over downloaded values.
+- Only `stage` / `production` fetch remote config. Development uses local files.
+- Set `SKIP_APOLLO=true` during image builds, asset precompilation and offline
+  commands to avoid contacting Apollo. This still loads local `application.yml`.
+- Both web and job processes need the same Apollo configuration at startup.
+- `application.yml` and `sidekiq.yml` remain the default namespaces, plus any
+  `APOLLO_CUSTOM_CONFIG_FILE` entries. Apps using Solid Queue do not need to use
+  the downloaded Sidekiq file.
+- This release does not add live config refresh, change outage handling, or
+  switch an application's existing CI/Kamal variables to Apollo automatically.
+
+On Ruby 2.7.8, export `RAILS_VERSION='~> 6.1.0'` and
+`BUNDLE_DISABLE_EXEC_LOAD=true`. This starts RSpec and Rake in a fresh Ruby
+process with the bundle's selected `uri`. On Ruby 3.2, export
+`RAILS_VERSION='~> 7.2.0'`.
+
+Run the modern checks with the selected rbenv Ruby. The checks use local
+fixtures for Apollo and Heroku.
+
+```sh
+export RAILS_VERSION="${RAILS_VERSION:-~> 8.1.0}"
+rbenv exec bundle install
+rbenv exec bundle exec rspec
+rbenv exec bundle exec ruby script/check_compatibility.rb
+```
+
+`bundle exec rake` runs the same core specs as `bundle exec rspec`.
+The three historical Aruba spec files are excluded from the default suite.
+The integration check boots temporary Rails apps, makes an HTTP request through
+the Rails stack, pulls synthetic config from a loopback Apollo server, and runs
+the CLI with a local Heroku stub. It writes a repeatable JSON report to ignored
+`tmp/compatibility.json`. CI uploads this and the existing core-spec report.
+Use a fresh `Gemfile.lock` when changing Ruby or Rails versions.
