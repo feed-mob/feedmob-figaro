@@ -47,11 +47,13 @@ Just see the [doc](https://github.com/laserlemon/figaro) from the official.
 
 ### Modern Ruby / Rails compatibility (1.2.0)
 
-The fork allows Thor 0.x and 1.x, Bundler 1.x through 4.x, and declares its
-JSON/Net::HTTP dependencies explicitly. The modern CI matrix covers Ruby 2.7
+Development requires Bundler 2.4.22 or later, below 5. The root Gemfile
+loads the same development dependencies as the compatibility workflow.
+The fork allows Thor 0.x and 1.x and declares its JSON and Net::HTTP
+dependencies explicitly. The modern CI matrix covers Ruby 2.7
 with Rails 6.1, Ruby 3.2 with Rails 7.2, and Ruby 3.4 / 4.0 with Rails 8.1.
-Older Rails gemfiles remain available for historical use; they are not part of
-the modern CI matrix. This is a Git-sourced fork; the gem name remains `figaro`.
+The historical Rails 3 and 4 matrix requires Bundler 1.x. This Git-sourced
+fork uses the gem name `figaro`.
 
 `figaro install` supports current Ruby file APIs, and `figaro heroku:set` uses
 Bundler's unbundled environment API when available, retaining the older fallback.

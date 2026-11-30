@@ -15,7 +15,7 @@ Gem::Specification.new do |gem|
   gem.add_dependency "json", ">= 1.8", "< 3"
   gem.add_dependency "net-http", ">= 0.1", "< 1"
 
-  gem.add_development_dependency "bundler", ">= 1.7", "< 5"
+  gem.add_development_dependency "bundler", ">= 2.4.22", "< 5"
   gem.add_development_dependency "rake", ">= 10.4", "< 14"
 
   gem.files      = `git ls-files`.split($\)
