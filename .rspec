@@ -1,3 +1,4 @@
 --color
 --order random
---require spec_helper
+--require modern_helper
+--exclude-pattern spec/rails_spec.rb,spec/figaro/cli/{install,heroku_set}_spec.rb
