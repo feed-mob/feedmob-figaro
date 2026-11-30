@@ -74,12 +74,17 @@ Apollo behavior is unchanged:
 - This release does not add live config refresh, change outage handling, or
   switch an application's existing CI/Kamal variables to Apollo automatically.
 
-Run the modern checks with the selected rbenv Ruby (no real Apollo, Heroku,
-database, or application credentials are needed):
+On Ruby 2.7.8, export `RAILS_VERSION='~> 6.1.0'` and
+`BUNDLE_DISABLE_EXEC_LOAD=true`. This starts RSpec and Rake in a fresh Ruby
+process with the bundle's selected `uri`. On Ruby 3.2, export
+`RAILS_VERSION='~> 7.2.0'`.
+
+Run the modern checks with the selected rbenv Ruby. The checks use local
+fixtures for Apollo and Heroku.
 
 ```sh
 export BUNDLE_GEMFILE=gemfiles/modern.gemfile
-export RAILS_VERSION='~> 8.1.0'
+export RAILS_VERSION="${RAILS_VERSION:-~> 8.1.0}"
 rbenv exec bundle install
 rbenv exec bundle exec ruby script/check_compatibility.rb
 rbenv exec bundle exec rspec --options /dev/null --require ./spec/modern_helper.rb \
