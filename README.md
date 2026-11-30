@@ -52,8 +52,8 @@ loads the same development dependencies as the compatibility workflow.
 The fork allows Thor 0.x and 1.x and declares its JSON and Net::HTTP
 dependencies explicitly. The modern CI matrix covers Ruby 2.7
 with Rails 6.1, Ruby 3.2 with Rails 7.2, and Ruby 3.4 / 4.0 with Rails 8.1.
-The historical Rails 3 and 4 matrix requires Bundler 1.x. This Git-sourced
-fork uses the gem name `figaro`.
+Rails 3 and 4 required Bundler 1.x. The development matrix now starts at
+Rails 6.1. This Git-sourced fork uses the gem name `figaro`.
 
 `figaro install` supports current Ruby file APIs, and `figaro heroku:set` uses
 Bundler's unbundled environment API when available, retaining the older fallback.
@@ -83,18 +83,16 @@ Run the modern checks with the selected rbenv Ruby. The checks use local
 fixtures for Apollo and Heroku.
 
 ```sh
-export BUNDLE_GEMFILE=gemfiles/modern.gemfile
 export RAILS_VERSION="${RAILS_VERSION:-~> 8.1.0}"
 rbenv exec bundle install
+rbenv exec bundle exec rspec
 rbenv exec bundle exec ruby script/check_compatibility.rb
-rbenv exec bundle exec rspec --options /dev/null --require ./spec/modern_helper.rb \
-  spec/figaro_spec.rb spec/figaro/application_spec.rb spec/figaro/env_spec.rb \
-  spec/figaro/rails/application_spec.rb spec/figaro/apollo_client_spec.rb
 ```
 
+`bundle exec rake` runs the same core specs as `bundle exec rspec`.
+The three historical Aruba spec files are excluded from the default suite.
 The integration check boots temporary Rails apps, makes an HTTP request through
 the Rails stack, pulls synthetic config from a loopback Apollo server, and runs
 the CLI with a local Heroku stub. It writes a repeatable JSON report to ignored
 `tmp/compatibility.json`. CI uploads this and the existing core-spec report.
-Use a fresh lockfile when changing Ruby / Rails combinations; modern lockfiles
-under `gemfiles/` are ignored.
+Use a fresh `Gemfile.lock` when changing Ruby or Rails versions.
